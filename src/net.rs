@@ -91,23 +91,23 @@ async fn client_connection(ws: warp::ws::WebSocket, state: SharedState) {
                 && let Ok(cmd) = serde_json::from_str::<ClientCommand>(text)
             {
                 let action = cmd.action.as_str();
-                if action == "move" || action == "fire" {
-                    if let Some(direction) = cmd.direction.as_deref() {
-                        let offsets = match direction {
-                            "up" => Some((0, -1)),
-                            "down" => Some((0, 1)),
-                            "left" => Some((-1, 0)),
-                            "right" => Some((1, 0)),
-                            _ => None,
-                        };
+                if (action == "move" || action == "fire")
+                    && let Some(direction) = cmd.direction.as_deref()
+                {
+                    let offsets = match direction {
+                        "up" => Some((0, -1)),
+                        "down" => Some((0, 1)),
+                        "left" => Some((-1, 0)),
+                        "right" => Some((1, 0)),
+                        _ => None,
+                    };
 
-                        if let Some((dx, dy)) = offsets {
-                            let mut lock = state_for_recv.lock().unwrap();
-                            if action == "move" {
-                                let _ = move_player(&mut lock, dx, dy);
-                            } else {
-                                let _ = fire_at_direction(&mut lock, dx, dy);
-                            }
+                    if let Some((dx, dy)) = offsets {
+                        let mut lock = state_for_recv.lock().unwrap();
+                        if action == "move" {
+                            let _ = move_player(&mut lock, dx, dy);
+                        } else {
+                            let _ = fire_at_direction(&mut lock, dx, dy);
                         }
                     }
                 }
