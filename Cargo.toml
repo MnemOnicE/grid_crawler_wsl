@@ -35,3 +35,7 @@ path = "src/main.rs"
 [[bench]]
 name = "render_bench"
 harness = false
+
+[[bench]]
+name = "map_generation_bench"
+harness = false

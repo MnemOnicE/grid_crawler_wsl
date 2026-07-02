@@ -53,16 +53,11 @@ fn generate_map(seed: u64, width: usize, height: usize) -> (Vec<u8>, usize) {
     let mut map = vec![Tile::Empty as u8; size];
     let mut player_idx = 0;
 
-    // Place walls randomly (~12% of tiles)
+    // Place walls randomly (~12%), resource nodes (~3%) and pickups (~4%)
     for item in map.iter_mut().take(size) {
         if rng.gen_bool(0.12) {
             *item = Tile::Wall as u8;
-        }
-    }
-
-    // Place resource nodes (~3%) and pickups (~4%)
-    for item in map.iter_mut().take(size) {
-        if *item == Tile::Empty as u8 {
+        } else {
             let roll: f64 = rng.gen_range(0.0..1.0);
             if roll < 0.03 {
                 *item = Tile::Resource as u8;
