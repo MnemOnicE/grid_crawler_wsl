@@ -51,10 +51,26 @@ pub fn start_ws_server(state: SharedState, addr: &str) {
 async fn client_connection(ws: warp::ws::WebSocket, state: SharedState) {
     use futures::{SinkExt, StreamExt};
 
+    #[derive(serde::Deserialize, PartialEq)]
+    #[serde(rename_all = "lowercase")]
+    enum Action {
+        Move,
+        Fire,
+    }
+
+    #[derive(serde::Deserialize)]
+    #[serde(rename_all = "lowercase")]
+    enum Direction {
+        Up,
+        Down,
+        Left,
+        Right,
+    }
+
     #[derive(serde::Deserialize)]
     struct ClientCommand {
-        action: String,
-        direction: Option<String>,
+        action: Action,
+        direction: Option<Direction>,
     }
 
     let (mut tx, mut rx) = ws.split();
@@ -91,41 +107,42 @@ async fn client_connection(ws: warp::ws::WebSocket, state: SharedState) {
                 && let Ok(cmd) = serde_json::from_str::<ClientCommand>(text)
             {
                 let mut lock = state_for_recv.lock().unwrap();
-                if cmd.action == "move" {
-                    if let Some(direction) = cmd.direction.as_deref() {
-                        match direction {
-                            "up" => {
-                                let _ = move_player(&mut lock, 0, -1);
+                match cmd.action {
+                    Action::Move => {
+                        if let Some(direction) = cmd.direction {
+                            match direction {
+                                Direction::Up => {
+                                    let _ = move_player(&mut lock, 0, -1);
+                                }
+                                Direction::Down => {
+                                    let _ = move_player(&mut lock, 0, 1);
+                                }
+                                Direction::Left => {
+                                    let _ = move_player(&mut lock, -1, 0);
+                                }
+                                Direction::Right => {
+                                    let _ = move_player(&mut lock, 1, 0);
+                                }
                             }
-                            "down" => {
-                                let _ = move_player(&mut lock, 0, 1);
-                            }
-                            "left" => {
-                                let _ = move_player(&mut lock, -1, 0);
-                            }
-                            "right" => {
-                                let _ = move_player(&mut lock, 1, 0);
-                            }
-                            _ => {}
                         }
                     }
-                } else if cmd.action == "fire"
-                    && let Some(direction) = cmd.direction.as_deref()
-                {
-                    match direction {
-                        "up" => {
-                            let _ = fire_at_direction(&mut lock, 0, -1);
+                    Action::Fire => {
+                        if let Some(direction) = cmd.direction {
+                            match direction {
+                                Direction::Up => {
+                                    let _ = fire_at_direction(&mut lock, 0, -1);
+                                }
+                                Direction::Down => {
+                                    let _ = fire_at_direction(&mut lock, 0, 1);
+                                }
+                                Direction::Left => {
+                                    let _ = fire_at_direction(&mut lock, -1, 0);
+                                }
+                                Direction::Right => {
+                                    let _ = fire_at_direction(&mut lock, 1, 0);
+                                }
+                            }
                         }
-                        "down" => {
-                            let _ = fire_at_direction(&mut lock, 0, 1);
-                        }
-                        "left" => {
-                            let _ = fire_at_direction(&mut lock, -1, 0);
-                        }
-                        "right" => {
-                            let _ = fire_at_direction(&mut lock, 1, 0);
-                        }
-                        _ => {}
                     }
                 }
             }
