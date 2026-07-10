@@ -95,46 +95,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     }
                 }
                 AppPhase::Playing => {
-                    let _action_taken = match key.code {
-                        KeyCode::Up | KeyCode::Char('w') => {
-                            if aiming {
-                                aiming = false;
-                                fire_at_direction(&mut lock, 0, -1)
-                            } else {
-                                move_player(&mut lock, 0, -1)
-                            }
-                        }
-                        KeyCode::Down | KeyCode::Char('s') => {
-                            if aiming {
-                                aiming = false;
-                                fire_at_direction(&mut lock, 0, 1)
-                            } else {
-                                move_player(&mut lock, 0, 1)
-                            }
-                        }
-                        KeyCode::Left | KeyCode::Char('a') => {
-                            if aiming {
-                                aiming = false;
-                                fire_at_direction(&mut lock, -1, 0)
-                            } else {
-                                move_player(&mut lock, -1, 0)
-                            }
-                        }
-                        KeyCode::Right | KeyCode::Char('d') => {
-                            if aiming {
-                                aiming = false;
-                                fire_at_direction(&mut lock, 1, 0)
-                            } else {
-                                move_player(&mut lock, 1, 0)
-                            }
-                        }
-                        KeyCode::Char(' ') => {
-                            aiming = !aiming;
-                            false
-                        }
-                        KeyCode::Char('o') | KeyCode::Char('O') => toggle_overdrive(&mut lock),
-                        _ => false,
-                    };
+                    let _action_taken = handle_playing_input(&mut lock, &mut aiming, key.code);
                 }
                 AppPhase::GameOver => {
                     if key.code == KeyCode::Char('r') {
@@ -323,4 +284,47 @@ fn draw_game_over(f: &mut Frame) {
         .style(Style::default().fg(Color::Red))
         .alignment(Alignment::Center);
     f.render_widget(paragraph, f.area());
+}
+
+fn handle_playing_input(lock: &mut GameState, aiming: &mut bool, key_code: KeyCode) -> bool {
+    match key_code {
+        KeyCode::Up | KeyCode::Char('w') => {
+            if *aiming {
+                *aiming = false;
+                fire_at_direction(lock, 0, -1)
+            } else {
+                move_player(lock, 0, -1)
+            }
+        }
+        KeyCode::Down | KeyCode::Char('s') => {
+            if *aiming {
+                *aiming = false;
+                fire_at_direction(lock, 0, 1)
+            } else {
+                move_player(lock, 0, 1)
+            }
+        }
+        KeyCode::Left | KeyCode::Char('a') => {
+            if *aiming {
+                *aiming = false;
+                fire_at_direction(lock, -1, 0)
+            } else {
+                move_player(lock, -1, 0)
+            }
+        }
+        KeyCode::Right | KeyCode::Char('d') => {
+            if *aiming {
+                *aiming = false;
+                fire_at_direction(lock, 1, 0)
+            } else {
+                move_player(lock, 1, 0)
+            }
+        }
+        KeyCode::Char(' ') => {
+            *aiming = !*aiming;
+            false
+        }
+        KeyCode::Char('o') | KeyCode::Char('O') => toggle_overdrive(lock),
+        _ => false,
+    }
 }
