@@ -1,0 +1,5 @@
+🎯 **What:** The vulnerability fixed is the use of generic strings for WebSocket command actions and directions, which lacks strict validation.
+
+⚠️ **Risk:** If left unfixed, attackers could send unexpected commands or malformed strings, potentially leading to logic bugs or DoS.
+
+🛡️ **Solution:** The fix replaces string fields with strongly-typed enums (`Action` and `Direction`) and uses serde to automatically validate and deserialize valid inputs, rejecting invalid ones early.
