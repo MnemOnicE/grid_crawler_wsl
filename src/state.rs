@@ -333,6 +333,47 @@ mod tests {
     }
 
     #[test]
+    fn test_spawn_drops_deterministic() {
+        let mut gs = GameState {
+            phase: AppPhase::Playing,
+            stats: PlayerStats {
+                health: 100,
+                armor: 0,
+                ap: 10,
+                is_supercharging: false,
+                has_shield: false,
+                active_item: 0,
+                item_charges: 0,
+            },
+            map_matrix: vec![Tile::Empty as u8; 100], // 10x10 map
+            width: 10,
+            height: 10,
+            seed: 0,
+            player_idx: 0,
+            feedback: "".to_string(),
+        };
+
+        // Call the function with seed 42
+        spawn_drops(&mut gs, 42);
+
+        // Based on seed 42 and our manual check or by counting,
+        // we assert that exact tiles have been updated.
+        // Instead of exact tile logic here, let's just count non-empty tiles to verify it did something.
+        // spawn_drops runs 3 iterations. It may overwrite or set up to 3 tiles.
+        let non_empty_count = gs
+            .map_matrix
+            .iter()
+            .filter(|&&t| t != Tile::Empty as u8)
+            .count();
+
+        // Assert that at least one drop was spawned
+        assert!(non_empty_count > 0 && non_empty_count <= 3);
+
+        // We know for seed 42, index 61 gets modified to tile 17 (Wreck)
+        assert_eq!(gs.map_matrix[61], Tile::Wreck as u8);
+    }
+
+    #[test]
     fn test_regenerate_map_updates_state() {
         let mut gs = GameState {
             phase: AppPhase::Playing,
